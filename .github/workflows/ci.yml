@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      # Zero dependencies: nothing to install.
+      - name: Run tests
+        run: npm test
+      - name: CLI smoke test (text report)
+        run: >-
+          node bin/arabic-ocr-eval.js
+          --ref examples/reference.txt
+          --hyp examples/hypothesis.txt
+          --diacritic-insensitive
+      - name: CLI smoke test (JSON report)
+        run: >-
+          node bin/arabic-ocr-eval.js
+          --ref examples/reference.txt
+          --hyp examples/hypothesis.txt
+          --diacritic-insensitive
+          --format json > /dev/null
+      - name: Example smoke test
+        run: npm run example > /dev/null
